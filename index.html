@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRIS All Payment Otomatis</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Courier New", monospace;
+}
+
+body {
+    background: black;
+    color: gold;
+    overflow: hidden;
+}
+
+/* LOADING */
+#loading {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 999;
+}
+
+.loader {
+    border: 4px solid #222;
+    border-top: 4px solid gold;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* MAIN */
+#main {
+    display: none;
+    text-align: center;
+    padding-top: 50px;
+}
+
+/* TITLE */
+h1 {
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px gold;
+}
+
+/* CLOCK */
+#clock {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* BUTTON */
+button {
+    margin-top: 25px;
+    padding: 15px 25px;
+    font-size: 16px;
+    border: 1px solid gold;
+    background: transparent;
+    color: gold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: gold;
+    color: black;
+    box-shadow: 0 0 15px gold;
+}
+
+/* QRIS BOX */
+#qrisBox {
+    margin-top: 30px;
+    display: none;
+    animation: fadeIn 1s ease;
+}
+
+#qrisBox img {
+    width: 260px;
+    border: 3px solid gold;
+    box-shadow: 0 0 25px gold;
+    animation: pulse 1.5s infinite alternate;
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* TIMER */
+#timer {
+    margin-top: 15px;
+    font-size: 20px;
+    color: red;
+}
+
+/* STATUS */
+#status {
+    margin-top: 15px;
+    font-size: 18px;
+    color: lightgreen;
+}
+
+/* BACKGROUND GRID */
+.grid {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255,215,0,0.05) 0px,
+        rgba(255,215,0,0.05) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    animation: moveGrid 6s linear infinite;
+    z-index: -1;
+}
+
+@keyframes moveGrid {
+    from { background-position: 0 0; }
+    to { background-position: 0 100px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    <div class="loader"></div>
+    <h2>LOADING SYSTEM...</h2>
+</div>
+
+<div id="main">
+    <div class="grid"></div>
+
+    <h1>QRIS ALL PAYMENT OTOMATIS</h1>
+    <div id="clock"></div>
+
+    <button onclick="mulaiBayar()">Mulai Pembayaran</button>
+
+    <div id="qrisBox">
+        <h3>Scan QRIS</h3>
+        <img src="https://www.image2url.com/r2/default/images/1776097100043-b55fd065-2f5f-47a3-978d-02fdb09c90c9.jpg">
+        <div id="timer"></div>
+        <div id="status"></div>
+        <button onclick="konfirmasiBayar()">Saya Sudah Bayar</button>
+    </div>
+</div>
+
+<script>
+// LOADING
+setTimeout(() => {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("main").style.display = "block";
+}, 3000);
+
+// JAM
+function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").innerHTML =
+        now.toLocaleTimeString() + " | " + now.toLocaleDateString();
+}
+setInterval(updateClock, 1000);
+
+// MULAI BAYAR
+function mulaiBayar() {
+    document.getElementById("qrisBox").style.display = "none";
+
+    setTimeout(() => {
+        document.getElementById("qrisBox").style.display = "block";
+        startTimer();
+    }, 2000);
+}
+
+// TIMER QRIS
+let waktu = 60;
+let timerInterval;
+
+function startTimer() {
+    waktu = 60;
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        waktu--;
+        document.getElementById("timer").innerText =
+            "Sisa waktu: " + waktu + " detik";
+
+        if (waktu <= 0) {
+            clearInterval(timerInterval);
+            alert("Waktu habis! Silakan ulangi.");
+            location.reload();
+        }
+    }, 1000);
+}
+
+// KONFIRMASI + PROSES 30 DETIK + WA
+function konfirmasiBayar() {
+    let proses = 30;
+    const status = document.getElementById("status");
+
+    status.innerText = "Memproses pembayaran...";
+
+    let interval = setInterval(() => {
+        proses--;
+        status.innerText = "Memproses pembayaran... " + proses + " detik";
+
+        if (proses <= 0) {
+            clearInterval(interval);
+            status.innerHTML = "Pembayaran Sukses ✅";
+
+            setTimeout(() => {
+                let pesan = encodeURIComponent("Halo admin saya sudah menyelesaikan pembayaran Qris otomatis harap di proses Terimakasih.");
+                window.location.href = "https://wa.me/6283847045358?text=" + pesan;
+            }, 1500);
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
